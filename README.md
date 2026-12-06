@@ -9,7 +9,7 @@
 * **Quản lý Bán hàng:** Tạo hóa đơn, tính tiền, trừ tồn kho tự động.
 * **Quản lý Kho:** Thêm/sửa/xóa hàng hóa, theo dõi tồn kho.
 * **Quản lý Nhân viên & Khách hàng:** Lưu trữ thông tin chi tiết.
-* **Bảo mật:** Hệ thống đăng nhập bảo mật (bảo vệ quyền truy cập dữ liệu).
+* **Xác thực người dùng:** Chức năng đăng nhập và quản lý phiên làm việc
 * **Báo cáo:** Hỗ trợ xuất dữ liệu hóa đơn, tồn kho ra Excel nhanh chóng, giúp quản lý dữ liệu linh hoạt.
 
 ## - Công nghệ sử dụng:
@@ -41,7 +41,7 @@ Nếu bạn không sử dụng `git clone` mà tải file ZIP, sau khi giải n�
 4. Mở file App.config trong project, cập nhật ConnectionString trỏ về Server của bạn.
 
 ## - Đang phát triển thêm:
-Nâng cấp thuật toán bảo mật (Hash password với BCrypt/MD5).
+Nâng cấp thuật toán bảo mật (Hash password với BCrypt/SHA-256).
 Cải thiện giao diện (UI/UX) 
 
 ## - Một số giao diện demo:
