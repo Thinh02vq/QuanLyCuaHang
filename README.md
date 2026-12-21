@@ -1,48 +1,85 @@
 # 🛒 Quản Lý Cửa Hàng (Store Management System)
-Ứng dụng quản lý cửa hàng được xây dựng bằng **C# WinForms** và **SQL Server**, giúp tối ưu hóa quy trình bán hàng, quản lý kho và nhân sự cho các cửa hàng nhỏ và vừa.
-## - Về project này
-Đây là project được tôi phát triển trong quá trình học tập về C# WinForms và quản lý cơ sở dữ liệu. 
-* **Giai đoạn phát triển:** 2022 - 2023.
-* **Tình trạng:** Vừa được tôi cấu trúc lại và đẩy lên GitHub vào tháng 3/2026 để quản lý source code chuyên nghiệp hơn và phục vụ mục đích showcase.
-  
-## - Các tính năng chính:
-* **Quản lý Bán hàng:** Tạo hóa đơn, tính tiền, trừ tồn kho tự động.
-* **Quản lý Kho:** Thêm/sửa/xóa hàng hóa, theo dõi tồn kho.
-* **Quản lý Nhân viên & Khách hàng:** Lưu trữ thông tin chi tiết.
-* **Xác thực người dùng:** Chức năng đăng nhập và quản lý phiên làm việc
-* **Báo cáo:** Hỗ trợ xuất dữ liệu hóa đơn, tồn kho ra Excel nhanh chóng, giúp quản lý dữ liệu linh hoạt.
 
-## - Công nghệ sử dụng:
-* **Ngôn ngữ:** C# (.NET Framework)
+Ứng dụng desktop quản lý cửa hàng xây dựng bằng **C# WinForms (.NET Framework 4.8)** và **SQL Server**, hỗ trợ quản lý bán hàng, hàng hóa, nhân viên, khách hàng và báo cáo doanh thu.
+
+## Về project này
+* **Giai đoạn phát triển ban đầu:** 2022 – 2023 (đồ án học tập về C# WinForms & SQL Server).
+* **Cập nhật gần nhất (12/2026):** Cấu trúc lại mã nguồn, gia cố bảo mật/toàn vẹn dữ liệu, xử lý lỗi vòng đời form và rò rỉ tiến trình Excel COM, bổ sung bộ Unit Test (MSTest) cùng báo cáo kiểm thử thủ công.
+
+## Các tính năng chính
+* **Xác thực người dùng:** Đăng nhập, đăng xuất và quản lý vòng đời cửa sổ ứng dụng.
+* **Quản lý Bán hàng (`HoaDon`):** Lập hóa đơn, tự động tính thành tiền/chiết khấu, trừ tồn kho khi lưu và hoàn kho khi xóa; giữ nguyên đơn giá lịch sử (`ChiTietHD.DonGia`).
+* **Quản lý Hàng hóa (`HangHoa`):** Thêm, sửa, xóa và theo dõi số lượng tồn kho, giá nhập, giá bán.
+* **Quản lý Nhân viên & Khách hàng (`NhanVien`, `KhachHang`):** Lưu trữ, cập nhật và kiểm soát ràng buộc dữ liệu.
+* **Thống kê & Xuất báo cáo (`ThongKe`):** Lọc doanh thu theo khoảng thời gian; hỗ trợ xuất hóa đơn và báo cáo doanh thu ra file Excel (`.xlsx`).
+
+## Điểm nổi bật về kỹ thuật
+* **Phòng chống SQL Injection:** Toàn bộ truy vấn sử dụng `SqlParameter` thay vì nối chuỗi.
+* **Toàn vẹn dữ liệu:** Bọc `SqlTransaction` (kết hợp `UPDLOCK, ROWLOCK`) khi lưu/xóa hóa đơn để đồng bộ tồn kho; bắt mã lỗi khóa ngoại SQL (`547`) khi xóa bản ghi đang được tham chiếu.
+* **Tách logic nghiệp vụ:** Đưa logic tính tiền, tồn kho và validate dữ liệu ra các lớp thuần (`InvoiceCalculator.cs`, `InputValidator.cs`) để kiểm thử độc lập.
+* **Quản lý tài nguyên & giao diện:** Giải phóng triệt để đối tượng COM Excel (`Marshal.FinalReleaseComObject` + ghi mảng 2 chiều `object[,]`) tránh kẹt tiến trình `EXCEL.EXE`; xử lý cờ `IsLogout` và chặn mở trùng form con.
+
+## Công nghệ sử dụng
+* **Ngôn ngữ & nền tảng:** C# (.NET Framework 4.8)
 * **Giao diện:** WinForms
-* **Database:** SQL Server
+* **Truy cập dữ liệu:** ADO.NET (`System.Data.SqlClient`)
+* **Cơ sở dữ liệu:** SQL Server
+* **Xuất file:** Microsoft Excel Interop
+* **Kiểm thử:** MSTest (`QuanLyCuaHang.Tests`)
 
-## - Cách cài đặt project (Khuyến khích)
-Để tránh các lỗi hệ thống do Windows chặn file (Mark of the Web), vui lòng sử dụng lệnh `git clone` thay vì tải file ZIP:
-link: https://github.com/Thinh02vq/QuanLyCuaHang.git
+## Cấu trúc thư mục chính
+```text
+QuanLyCuaHang/
+├── QuanLyCuaHang/
+│   ├── Class/
+│   │   ├── Functions.cs          # Kết nối SQL, helper & transaction
+│   │   ├── InvoiceCalculator.cs  # Tính thành tiền, chiết khấu & tồn kho
+│   │   └── InputValidator.cs     # Kiểm tra dữ liệu đầu vào
+│   ├── ...                       # Các form (DangNhap, TrangChu, HangHoa, KhachHang, NhanVien, HoaDon, ThongKe)
+│   └── App.config                # Chuỗi kết nối SQL Server
+├── QuanLyCuaHang.Tests/          # Unit Tests (MSTest)
+├── images/                       # Ảnh chụp giao diện demo
+├── database.sql                  # Script khởi tạo CSDL & dữ liệu mẫu
+└── TEST_CASES.md                 # Báo cáo kết quả kiểm thử
+```
 
-##  - Lưu ý cho người tải file ZIP
-Nếu bạn không sử dụng `git clone` mà tải file ZIP, sau khi giải nén, bạn có thể gặp lỗi `MSB3821`. Để khắc phục:
-1. Chuột phải vào thư mục zip của project vừa tải về.
-2. Chọn **Properties**.
-3. Tại tab **General**, tích vào ô **Unblock** ở dưới cùng.
-4. Nhấn **Apply** sau đó **OK** để lưu thay đổi.
-5. Mở project trong Visual Studio.
+## Yêu cầu môi trường
+* Hệ điều hành Windows.
+* Visual Studio có cài workload **.NET desktop development** (.NET Framework 4.8).
+* SQL Server & SQL Server Management Studio (SSMS).
+* **Microsoft Excel** (cần thiết để chạy chức năng xuất hóa đơn/báo cáo qua Interop).
 
-## - Hướng dẫn cài đặt Database
-Để chạy project, bạn cần thực hiện khởi tạo database bằng file .sql đính kèm:
+## Hướng dẫn cài đặt
 
-1.Mở SQL Server Management Studio (SSMS).
+### 1. Tải mã nguồn (Khuyến khích dùng `git clone`)
+Sử dụng `git clone` để tránh lỗi Windows chặn file tải về (*Mark of the Web*):
+```bash
+git clone https://github.com/Thinh02vq/QuanLyCuaHang.git
+```
 
-2.Mở file database.sql có trong thư mục project.
+> **Lưu ý nếu tải bằng file ZIP:** Trước khi giải nén, chuột phải vào **file `.zip`** vừa tải → **Properties** → tab **General** → tích chọn **Unblock** → **Apply** → **OK**, sau đó mới giải nén và mở `.sln` bằng Visual Studio (tránh lỗi `MSB3821`).
 
-3.Nhấn Execute (F5) để khởi tạo database [QuanLyCuaHang] và các bảng cần thiết.
+### 2. Khởi tạo cơ sở dữ liệu
+1. Mở **SQL Server Management Studio (SSMS)**.
+2. Mở file `database.sql` trong thư mục gốc của project.
+3. Nhấn **Execute (`F5`)** để khởi tạo database `QuanLyCuaHang`, các bảng và dữ liệu mẫu.
+4. Mở file `QuanLyCuaHang/App.config`, thay `YOUR_SERVER_NAME` trong `connectionStrings` bằng tên SQL Server trên máy của bạn.
 
-4. Mở file App.config trong project, cập nhật ConnectionString trỏ về Server của bạn.
+### 3. Chạy ứng dụng
+Mở file `QuanLyCuaHang.sln` bằng Visual Studio và nhấn **`F5`** để chạy.
+* **Tài khoản demo mặc định:** `admin` / `123456`
 
-## - Đang phát triển thêm:
-Nâng cấp thuật toán bảo mật (Hash password với BCrypt/SHA-256).
-Cải thiện giao diện (UI/UX) 
+## Kiểm thử (Testing)
+* **Unit Tests (`QuanLyCuaHang.Tests` — MSTest):** **16 test case** (hoặc **18** nếu đã thêm 2 ca biên mở rộng) bao phủ logic tính thành tiền, chiết khấu, kiểm soát tồn kho (`InvoiceCalculatorTests.cs`) và validate dữ liệu đầu vào/biên (`InputValidatorTests.cs`).
+  * *Cách chạy:* Trong Visual Studio, mở **Test → Test Explorer** (`Ctrl + E, T`) → **Run All Tests**.
+* **Manual & Functional Test Cases ([`TEST_CASES.md`](TEST_CASES.md)):** **18 kịch bản** kiểm thử chức năng, bảo mật (SQL Injection), khóa ngoại, transaction, rò rỉ tiến trình `EXCEL.EXE` và vòng đời form (đã kiểm thử và đạt `Pass`).
+
+## Hướng cải tiến tiếp theo
+* Áp dụng băm mật khẩu bằng **BCrypt** (mở rộng cột `Users.MatKhau`).
+* Chuyển kiểu cột tiền tệ/số lượng từ `float` sang `decimal(18, 2)` trong `database.sql`.
+* Thay `Microsoft.Office.Interop.Excel` bằng thư viện độc lập (như **ClosedXML**) để xuất `.xlsx` không phụ thuộc Microsoft Office.
+* Siết chặt định dạng kiểm tra số điện thoại trong `InputValidator` và bổ sung Integration Test cho tầng CSDL (chạy trên DB test riêng).
+* Cải thiện giao diện (UI/UX).
 
 ## - Một số giao diện demo:
 ### Demo Giao Diện: Tài khoản và mật khẩu mặc định cho tài khoản admin là: TK:`admin`, MK:`123456` (để dễ dàng đăng nhập và kiểm tra tính năng).
