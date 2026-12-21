@@ -136,5 +136,72 @@ namespace QuanLyCuaHang.Class
             // Ví dụ: UserSession.MaNV = "";
             // Ví dụ: UserSession.TenNV = "";
         }
+        public static void RunInTransaction(Action<SqlConnection, SqlTransaction> action)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnString))
+            {
+                conn.Open();
+                using (SqlTransaction tran = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        action(conn, tran);
+                        tran.Commit();
+                    }
+                    catch
+                    {
+                        try
+                        {
+                            tran.Rollback();
+                        }
+                        catch
+                        {
+                            // Tránh che mất ngoại lệ gốc nếu kết nối bị ngắt giữa chừng
+                        }
+                        throw;
+                    }
+                }
+            }
+        }
+
+        public static int ExecuteNonQuery(string sql, SqlConnection conn, SqlTransaction tran, params SqlParameter[] parameters)
+        {
+            using (SqlCommand cmd = new SqlCommand(sql, conn, tran))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static object ExecuteScalar(string sql, SqlConnection conn, SqlTransaction tran, params SqlParameter[] parameters)
+        {
+            using (SqlCommand cmd = new SqlCommand(sql, conn, tran))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+                return cmd.ExecuteScalar();
+            }
+        }
+
+        public static DataTable GetDataToTable(string sql, SqlConnection conn, SqlTransaction tran, params SqlParameter[] parameters)
+        {
+            DataTable table = new DataTable();
+            using (SqlCommand cmd = new SqlCommand(sql, conn, tran))
+            {
+                if (parameters != null && parameters.Length > 0)
+                    cmd.Parameters.AddRange(parameters);
+                using (SqlDataAdapter dap = new SqlDataAdapter(cmd))
+                {
+                    dap.Fill(table);
+                }
+            }
+            return table;
+        }
+
+        public static bool IsForeignKeyViolation(SqlException ex)
+        {
+            return ex != null && ex.Number == 547;
+        }
     }
 }

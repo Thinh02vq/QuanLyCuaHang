@@ -17,46 +17,77 @@ namespace QuanLyCuaHang
         {
             InitializeComponent();
         }
+        public bool IsLogout { get; private set; } = false;
+        private void DangXuat()
+        {
+            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất?", "Đăng xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                Functions.Logout();
+                IsLogout = true;
+                this.Close();
+            }
+        }
 
         private void mnuThoat_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Bạn có muốn đăng xuất không?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            DangXuat();
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            DangXuat();
+        }
+        // Hàm mở form duy nhất
+        private void OpenSingleForm<T>() where T : Form, new()
+        {
+            Form existing = Application.OpenForms.OfType<T>().FirstOrDefault();
+            if (existing != null)
             {
-                Functions.Logout(); // Gọi hàm dọn dẹp
-                // Mở lại form đăng nhập
-                FrmDangNhap login = new FrmDangNhap();
-                login.Show();
-                this.Close();
+                if (existing.WindowState == FormWindowState.Minimized)
+                    existing.WindowState = FormWindowState.Normal;
+                existing.Activate();
+                return;
             }
-        }    
+
+            T frm = new T();
+            frm.Show(this);
+        }
+        private void btnThongKe_Click(object sender, EventArgs e)
+        {                                                    
+            using (ThongKe frm = new ThongKe())
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
+        private void mnuVaiNet_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Phần mềm quản lý cửa hàng\nTác giả: Thịnh\nSố điện thoại: 0123456789");
+        }
 
         private void mnuNhanVien_Click(object sender, EventArgs e)
         {
-            frmNhanVien frm = new frmNhanVien();
-            frm.Show();
+            OpenSingleForm<frmNhanVien>();
         }
 
         private void mnuKhachHang_Click(object sender, EventArgs e)
         {
-            frmKhachHang frm = new frmKhachHang();
-            frm.Show();
+            OpenSingleForm<frmKhachHang>();
         }
 
         private void mnuHangHoa_Click(object sender, EventArgs e)
         {
-            frmHangHoa frm = new frmHangHoa();
-            frm.Show();
+            OpenSingleForm<frmHangHoa>();
         }
 
         private void mnuChiTietHD_Click(object sender, EventArgs e)
         {
-            frmHoaDon frm = new frmHoaDon();
-            frm.Show();
+            OpenSingleForm<frmHoaDon>();
         }
 
         private void frmTrangChu_Load(object sender, EventArgs e)
         {
 
-        }
+        }   
     }
 }

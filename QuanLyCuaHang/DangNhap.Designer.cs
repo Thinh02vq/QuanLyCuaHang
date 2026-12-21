@@ -79,6 +79,7 @@ namespace QuanLyCuaHang
             this.txtTaiKhoan.Name = "txtTaiKhoan";
             this.txtTaiKhoan.Size = new System.Drawing.Size(220, 30);
             this.txtTaiKhoan.TabIndex = 3;
+            this.txtTaiKhoan.TextChanged += new System.EventHandler(this.txtTaiKhoan_TextChanged);
             // 
             // txtMatKhau
             // 
@@ -89,6 +90,7 @@ namespace QuanLyCuaHang
             this.txtMatKhau.Size = new System.Drawing.Size(220, 30);
             this.txtMatKhau.TabIndex = 4;
             this.txtMatKhau.UseSystemPasswordChar = true;
+            this.txtMatKhau.TextChanged += new System.EventHandler(this.txtMatKhau_TextChanged);
             // 
             // btnDangNhap
             // 

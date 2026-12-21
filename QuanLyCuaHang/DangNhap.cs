@@ -26,14 +26,26 @@ namespace QuanLyCuaHang
             }
             if (Functions.Login(txtTaiKhoan.Text, txtMatKhau.Text))
             {
-                MessageBox.Show("Đăng nhập thành công!");
-                frmTrangChu frm = new frmTrangChu();
-                frm.Show();
+                MessageBox.Show("Đăng nhập thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.Hide();
+                using (frmTrangChu frm = new frmTrangChu())
+                {
+                    frm.ShowDialog();
+                    if (frm.IsLogout)
+                    {
+                        txtMatKhau.Clear();
+                        txtTaiKhoan.Focus();
+                        this.Show(); // Hiển thị lại form đăng nhập nếu người dùng đăng xuất
+                    }
+                    else 
+                    {
+                        Application.Exit(); // Thoát ứng dụng nếu người dùng đóng form chính mà không đăng xuất
+                    }
+                }
             }
             else
             {
-                MessageBox.Show("Sai tên đăng nhập hoặc mật khẩu!");
+                MessageBox.Show("Tên đăng nhập hoặc mật khẩu không đúng!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         private void btnThoat_Click(object sender, EventArgs e)
@@ -45,6 +57,16 @@ namespace QuanLyCuaHang
         private void FrmDangNhap_Load(object sender, EventArgs e)
         {
            
+        }
+
+        private void txtTaiKhoan_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtMatKhau_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -6,6 +6,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -22,33 +23,36 @@ namespace QuanLyCuaHang
 
         private void btnThongKe_Click(object sender, EventArgs e)
         {
-            string query = @"SELECT hd.MaHoaDon, hd.NgayBan, hd.MaKhachHang, ct.MaHang, ct.SoLuong, ct.DonGia, ct.GiamGia, 
-                     (ct.SoLuong * ct.DonGia * (1 - ct.GiamGia / 100.0)) AS ThanhTien
+            DateTime tuNgay = dtpTuNgay.Value.Date;
+            DateTime denNgay = dtpDenNgay.Value.Date;
+
+            if (!InputValidator.IsValidDateRange(tuNgay, denNgay))
+            {
+                MessageBox.Show("Ngày bắt đầu không được lớn hơn ngày kết thúc.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string query = @"SELECT hd.MaHoaDon, hd.NgayBan, hd.MaKhachHang, ct.MaHang, ct.SoLuong, ct.DonGia, ct.GiamGia,
+                            (ct.SoLuong * ct.DonGia * (1 - ct.GiamGia / 100.0)) AS ThanhTien
                      FROM HoaDon hd
                      INNER JOIN ChiTietHD ct ON hd.MaHoaDon = ct.MaHoaDon
-                     WHERE hd.NgayBan BETWEEN @TuNgay AND @DenNgay";
+                     WHERE hd.NgayBan >= @TuNgay AND hd.NgayBan < @DenNgayKeTiep";
 
-            // Khai báo tham số
-            SqlParameter[] p = {
-        new SqlParameter("@TuNgay", dtpTuNgay.Value.Date),
-        new SqlParameter("@DenNgay", dtpDenNgay.Value.Date.AddDays(1).AddSeconds(-1))
-            };
+            SqlParameter[] p =
+            {
+        new SqlParameter("@TuNgay", tuNgay),
+        new SqlParameter("@DenNgayKeTiep", denNgay.AddDays(1))
+    };
 
-            // Gọi hàm từ class Functions - Form không cần biết ConnectionString là gì!
-            DataTable dt = Functions.GetDataToTableWithParams(query, p);
-
+            DataTable dt = Functions.GetDataToTable(query, p);
+            dgvKetQua.AllowUserToAddRows = false;
             dgvKetQua.DataSource = dt;
 
-            // Tính tổng
-            decimal tongDoanhThu = 0;
+            decimal tongDoanhThu = 0m;
             foreach (DataRow row in dt.Rows)
             {
-                // Kiểm tra nếu giá trị không phải null và không phải dbnull
                 if (row["ThanhTien"] != DBNull.Value)
-                {
-                    // Chuyển sang chuỗi rồi ép kiểu decimal, cách này an toàn hơn nhiều
                     tongDoanhThu += Convert.ToDecimal(row["ThanhTien"]);
-                }
             }
             lblKetQua.Text = $"Tổng doanh thu: {tongDoanhThu:N0} VNĐ";
         }
@@ -60,54 +64,121 @@ namespace QuanLyCuaHang
                 return;
             }
 
-            Excel.Application xlApp = new Excel.Application();
-            if (xlApp == null)
+            using (SaveFileDialog saveDialog = new SaveFileDialog())
             {
-                MessageBox.Show("Không tìm thấy Excel!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+                saveDialog.Filter = "Excel files (*.xlsx)|*.xlsx";
+                saveDialog.FileName = "ThongKeDoanhThu.xlsx";
+                if (saveDialog.ShowDialog() != DialogResult.OK)
+                    return;
 
-            Excel.Workbook xlWorkBook = xlApp.Workbooks.Add(Type.Missing);
-            Excel.Worksheet xlWorkSheet = xlWorkBook.Sheets[1];
-            xlWorkSheet = xlWorkBook.ActiveSheet;
-            xlWorkSheet.Name = "ThongKeDoanhThu";
-
-            // Header
-            for (int i = 1; i <= dgvKetQua.Columns.Count; i++)
-            {
-                xlWorkSheet.Cells[1, i] = dgvKetQua.Columns[i - 1].HeaderText;
-            }
-
-            // Data
-            for (int i = 0; i < dgvKetQua.Rows.Count; i++)
-            {
-                for (int j = 0; j < dgvKetQua.Columns.Count; j++)
+                try
                 {
-                    xlWorkSheet.Cells[i + 2, j + 1] = dgvKetQua.Rows[i].Cells[j].Value?.ToString();
+                    ExportToExcel(dgvKetQua, saveDialog.FileName);
+
+                    // Chạy GC sau khi frame của ExportToExcel đã thoát hẳn
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+
+                    MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi xuất Excel (kiểm tra máy đã cài Microsoft Excel chưa): " + ex.Message,
+                        "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+        private void ExportToExcel(DataGridView dgv, string filePath)
+        {
+            Excel.Application xlApp = null;
+            Excel.Workbooks xlWorkBooks = null;
+            Excel.Workbook xlWorkBook = null;
+            Excel.Sheets xlSheets = null;
+            Excel.Worksheet xlWorkSheet = null;
+            Excel.Range xlCells = null;
+            Excel.Range startCell = null;
+            Excel.Range endCell = null;
+            Excel.Range writeRange = null;
+            Excel.Range xlColumns = null;
 
-            // Định dạng tự động
-            xlWorkSheet.Columns.AutoFit();
-
-            // Lưu file
-            SaveFileDialog saveDialog = new SaveFileDialog();
-            saveDialog.Filter = "Excel files (*.xlsx)|*.xlsx";
-            saveDialog.FileName = "ThongKeDoanhThu.xlsx";
-            if (saveDialog.ShowDialog() == DialogResult.OK)
+            try
             {
-                xlWorkBook.SaveAs(saveDialog.FileName);
-                MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+                int colCount = dgv.Columns.Count;
+                int rowCount = dgv.Rows.Count;
+                object[,] data = new object[rowCount + 1, colCount];
 
-            // Giải phóng
-            xlWorkBook.Close();
-            xlApp.Quit();
+                for (int j = 0; j < colCount; j++)
+                    data[0, j] = dgv.Columns[j].HeaderText;
+
+                for (int i = 0; i < rowCount; i++)
+                {
+                    for (int j = 0; j < colCount; j++)
+                    {
+                        object val = dgv.Rows[i].Cells[j].Value;
+                        data[i + 1, j] = (val == null || val == DBNull.Value) ? "" : val.ToString();
+                    }
+                }
+
+                xlApp = new Excel.Application();
+                xlApp.DisplayAlerts = false;
+
+                xlWorkBooks = xlApp.Workbooks;
+                xlWorkBook = xlWorkBooks.Add(Type.Missing);
+                xlSheets = xlWorkBook.Sheets;
+                xlWorkSheet = (Excel.Worksheet)xlSheets[1];
+                xlWorkSheet.Name = "ThongKeDoanhThu";
+
+                xlCells = xlWorkSheet.Cells;
+                startCell = (Excel.Range)xlCells[1, 1];
+                endCell = (Excel.Range)xlCells[rowCount + 1, colCount];
+                writeRange = xlWorkSheet.Range[startCell, endCell];
+                writeRange.Value2 = data;
+
+                xlColumns = xlWorkSheet.Columns;
+                xlColumns.AutoFit();
+
+                xlWorkBook.SaveAs(filePath);
+            }
+            finally
+            {
+                try
+                {
+                    if (xlWorkBook != null) xlWorkBook.Close(false);
+                }
+                catch { }
+
+                try
+                {
+                    if (xlApp != null) xlApp.Quit();
+                }
+                catch { }
+
+                ReleaseComObject(xlColumns);
+                ReleaseComObject(writeRange);
+                ReleaseComObject(endCell);
+                ReleaseComObject(startCell);
+                ReleaseComObject(xlCells);
+                ReleaseComObject(xlWorkSheet);
+                ReleaseComObject(xlSheets);
+                ReleaseComObject(xlWorkBook);
+                ReleaseComObject(xlWorkBooks);
+                ReleaseComObject(xlApp);
+            }
+        }
+
+        private static void ReleaseComObject(object obj)
+        {
+            if (obj != null && Marshal.IsComObject(obj))
+            {
+                Marshal.FinalReleaseComObject(obj);
+            }
         }
 
         private void ThongKe_Load(object sender, EventArgs e)
         {
-
+            dgvKetQua.AllowUserToAddRows = false;
         }
     }
 }

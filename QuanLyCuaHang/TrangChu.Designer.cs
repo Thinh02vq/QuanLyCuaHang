@@ -46,7 +46,6 @@ namespace QuanLyCuaHang
             this.mnuChiTietHD = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuTroGiup = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuVaiNet = new System.Windows.Forms.ToolStripMenuItem();
-            this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.btnNhanVien = new System.Windows.Forms.Button();
             this.btnKhachHang = new System.Windows.Forms.Button();
             this.btnHangHoa = new System.Windows.Forms.Button();
@@ -60,7 +59,6 @@ namespace QuanLyCuaHang
             // menuStrip1
             // 
             this.menuStrip1.BackColor = System.Drawing.Color.White;
-            this.menuStrip1.BackgroundImage = global::QuanLyCuaHang.Properties.Resources.Screenshot_2025_04_16_174725;
             this.menuStrip1.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -150,12 +148,8 @@ namespace QuanLyCuaHang
             this.mnuVaiNet.Name = "mnuVaiNet";
             this.mnuVaiNet.Size = new System.Drawing.Size(175, 28);
             this.mnuVaiNet.Text = "Thông Tin";
-            // 
-            // contextMenuStrip1
-            // 
-            this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.contextMenuStrip1.Name = "contextMenuStrip1";
-            this.contextMenuStrip1.Size = new System.Drawing.Size(61, 4);
+            this.mnuVaiNet.Click += new System.EventHandler(this.mnuVaiNet_Click);
+            
             // 
             // btnNhanVien
             // 
@@ -286,7 +280,6 @@ namespace QuanLyCuaHang
             this.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.IsMdiContainer = true;
             this.MainMenuStrip = this.menuStrip1;
             this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximizeBox = false;
@@ -302,32 +295,6 @@ namespace QuanLyCuaHang
         }
 
         #endregion
-
-        private void mnuHoaDon_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("Mở form Hóa Đơn");
-        }
-
-        private void mnuVaiNet_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("Phần mềm quản lý cửa hàng \nTác giả: Thịnh\n Số điện thoại: 0123456789");
-        }
-        private void btnLogout_Click(object sender, EventArgs e)
-        {
-            DialogResult result = MessageBox.Show("Bạn có chắc chắn muốn đăng xuất?", "Đăng xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-            {
-                this.Hide();
-                FrmDangNhap f = new FrmDangNhap();
-                f.Show();
-            }
-        }
-        private void btnThongKe_Click(object sender, EventArgs e)
-        {
-            ThongKe frm = new ThongKe();
-            frm.ShowDialog();
-        }
-
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem mnuQuanLy;
         private System.Windows.Forms.ToolStripMenuItem mnuNhanVien;
@@ -336,7 +303,6 @@ namespace QuanLyCuaHang
         private System.Windows.Forms.ToolStripMenuItem mnuHeThong;
         private System.Windows.Forms.ToolStripMenuItem mnuThoat;
         private System.Windows.Forms.ToolStripMenuItem mnuHoaDon;
-        private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
         private System.Windows.Forms.ToolStripMenuItem mnuTroGiup;
         private System.Windows.Forms.ToolStripMenuItem mnuChiTietHD;
         private System.Windows.Forms.ToolStripMenuItem mnuVaiNet;

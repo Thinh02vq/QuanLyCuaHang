@@ -93,46 +93,56 @@ namespace QuanLyCuaHang
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
-            string sql;
-            if (txtMaKH.Text.Trim().Length == 0)
+            string maKH = txtMaKH.Text.Trim();
+            string tenKH = txtTenKH.Text.Trim();
+            string diaChi = txtDiaChi.Text.Trim();
+            string dienThoai = txtDienThoaiKH.Text.Trim();
+
+            if (maKH.Length == 0 || maKH.Length > 10)
             {
-                MessageBox.Show("Bạn phải nhập mã khách", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Mã khách hàng không được để trống và tối đa 10 ký tự.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtMaKH.Focus();
                 return;
             }
-            if (txtTenKH.Text.Trim().Length == 0)
+            if (tenKH.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập tên khách", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập tên khách.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtTenKH.Focus();
                 return;
             }
-            if (txtDiaChi.Text.Trim().Length == 0)
+            if (diaChi.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập địa chỉ", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập địa chỉ.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtDiaChi.Focus();
                 return;
             }
-            if (txtDienThoaiKH.Text == "(  )    -")
+            if (!InputValidator.HasPhoneDigits(dienThoai))
             {
-                MessageBox.Show("Bạn phải nhập điện thoại", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập điện thoại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtDienThoaiKH.Focus();
                 return;
             }
-            //Kiểm tra đã tồn tại mã khách chưa
-            sql = "SELECT MaKhachHang FROM KhachHang WHERE MaKhachHang=N'" + txtMaKH.Text.Trim() + "'";
-            if (Functions.CheckKey(sql))
+
+            if (Functions.CheckKey("SELECT 1 FROM KhachHang WHERE MaKhachHang = @MaKH", new[] { new SqlParameter("@MaKH", maKH) }))
             {
-                MessageBox.Show("Mã khách này đã tồn tại", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Mã khách này đã tồn tại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtMaKH.Focus();
                 return;
             }
-            //Chèn thêm
-            sql = "INSERT INTO KhachHang VALUES (N'" + txtMaKH.Text.Trim() +
-                "',N'" + txtTenKH.Text.Trim() + "',N'" + txtDiaChi.Text.Trim() + "','" + txtDienThoaiKH.Text + "')";
-            Functions.RunSQL(sql);
+
+            Functions.RunSQL(
+                @"INSERT INTO KhachHang(MaKhachHang, TenKhachHang, DiaChi, DienThoai)
+          VALUES (@MaKH, @TenKH, @DiaChi, @DienThoai)",
+                new[]
+                {
+            new SqlParameter("@MaKH", maKH),
+            new SqlParameter("@TenKH", tenKH),
+            new SqlParameter("@DiaChi", diaChi),
+            new SqlParameter("@DienThoai", dienThoai)
+                });
+
             LoadDataGridView();
             ResetValues();
-
             btnXoa.Enabled = true;
             btnThem.Enabled = true;
             btnSua.Enabled = true;
@@ -142,62 +152,84 @@ namespace QuanLyCuaHang
 
         private void btnSua_Click(object sender, EventArgs e)
         {
-            string sql;
             if (tblKH.Rows.Count == 0)
             {
-                MessageBox.Show("Không còn dữ liệu", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Không còn dữ liệu.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (txtMaKH.Text == "")
+            string maKH = txtMaKH.Text.Trim();
+            if (maKH.Length == 0)
             {
-                MessageBox.Show("Bạn phải chọn bản ghi cần sửa", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải chọn bản ghi cần sửa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (txtTenKH.Text.Trim().Length == 0)
+            string tenKH = txtTenKH.Text.Trim();
+            string diaChi = txtDiaChi.Text.Trim();
+            string dienThoai = txtDienThoaiKH.Text.Trim();
+
+            if (tenKH.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập tên khách", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập tên khách.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtTenKH.Focus();
                 return;
             }
-            if (txtDiaChi.Text.Trim().Length == 0)
+            if (diaChi.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập địa chỉ", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập địa chỉ.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtDiaChi.Focus();
                 return;
             }
-            if (txtDienThoaiKH.Text == "")
+            if (!InputValidator.HasPhoneDigits(dienThoai))
             {
-                MessageBox.Show("Bạn phải nhập điện thoại", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập điện thoại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtDienThoaiKH.Focus();
                 return;
             }
-            sql = "UPDATE KhachHang SET TenKhachHang=N'" + txtTenKH.Text.Trim().ToString() + "',DiaChi=N'" +
-                txtDiaChi.Text.Trim().ToString() + "',DienThoai='" + txtDienThoaiKH.Text.ToString() +
-                "' WHERE MaKhachHang=N'" + txtMaKH.Text + "'";
-            Functions.RunSQL(sql);
+
+            Functions.RunSQL(
+                @"UPDATE KhachHang
+          SET TenKhachHang = @TenKH, DiaChi = @DiaChi, DienThoai = @DienThoai
+          WHERE MaKhachHang = @MaKH",
+                new[]
+                {
+            new SqlParameter("@TenKH", tenKH),
+            new SqlParameter("@DiaChi", diaChi),
+            new SqlParameter("@DienThoai", dienThoai),
+            new SqlParameter("@MaKH", maKH)
+                });
+
             LoadDataGridView();
             ResetValues();
         }
 
         private void btnXoa_Click(object sender, EventArgs e)
         {
-            string sql;
             if (tblKH.Rows.Count == 0)
             {
-                MessageBox.Show("Không còn dữ liệu", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Không còn dữ liệu.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (txtMaKH.Text.Trim() == "")
+            string maKH = txtMaKH.Text.Trim();
+            if (maKH.Length == 0)
             {
-                MessageBox.Show("Bạn chưa chọn bản ghi nào", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn chưa chọn bản ghi nào.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (MessageBox.Show("Bạn có muốn xoá bản ghi này không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("Bạn có muốn xoá bản ghi này không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
             {
-                sql = "DELETE KhachHang WHERE MaKhachHang=N'" + txtMaKH.Text + "'";
-                Functions.RunSQL(sql);
+                Functions.RunSQL("DELETE FROM KhachHang WHERE MaKhachHang = @MaKH", new[] { new SqlParameter("@MaKH", maKH) });
                 LoadDataGridView();
                 ResetValues();
+            }
+            catch (SqlException ex)
+            {
+                if (Functions.IsForeignKeyViolation(ex))
+                    MessageBox.Show("Không thể xóa khách hàng đã có hóa đơn.", "Không thể xóa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                    MessageBox.Show("Lỗi cơ sở dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

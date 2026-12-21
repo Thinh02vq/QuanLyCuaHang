@@ -57,12 +57,38 @@ namespace QuanLyCuaHang
             dgvHangHoa.AllowUserToAddRows = false;
             dgvHangHoa.EditMode = DataGridViewEditMode.EditProgrammatically;
         }
+        // Hàm kiểm tra và đọc các giá trị số từ các TextBox, trả về false nếu có lỗi
+        private bool TryReadHangHoaNumbers(out decimal soLuong, out decimal giaNhap, out decimal giaBan)
+        {
+            
+            giaNhap = 0m;
+            giaBan = 0m;
 
+            if (!InputValidator.TryParseNonNegativeDecimal(txtSoLuong.Text, out soLuong))
+            {
+                MessageBox.Show("Số lượng phải là số không âm.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSoLuong.Focus();
+                return false;
+            }
+            if (!InputValidator.TryParseNonNegativeDecimal(txtGiaNhap.Text, out giaNhap))
+            {
+                MessageBox.Show("Giá nhập phải là số không âm.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtGiaNhap.Focus();
+                return false;
+            }
+            if (!InputValidator.TryParseNonNegativeDecimal(txtGiaBan.Text, out giaBan))
+            {
+                MessageBox.Show("Giá bán phải là số không âm.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtGiaBan.Focus();
+                return false;
+            }
+            return true;
+        }
+        
         private void btnDong_Click(object sender, EventArgs e)
         {
             this.Close();
         }
-
         private void dgvHangHoa_Click(object sender, EventArgs e)
         {
             if (btnThem.Enabled == false)
@@ -84,7 +110,6 @@ namespace QuanLyCuaHang
             btnSua.Enabled = true;
             btnXoa.Enabled = true;
         }
-
         private void btnThem_Click(object sender, EventArgs e)
         {
             btnSua.Enabled = false;
@@ -101,35 +126,46 @@ namespace QuanLyCuaHang
 
         private void btnLuu_Click(object sender, EventArgs e)
         {
-            string sql;
-            if (txtMaHang.Text.Trim().Length == 0)
+            string maHang = txtMaHang.Text.Trim();
+            string tenHang = txtTenHang.Text.Trim();
+            if (maHang.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập mã hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập mã hàng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtMaHang.Focus();
                 return;
             }
-            if (txtTenHang.Text.Trim().Length == 0)
+            if (tenHang.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập tên hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập tên hàng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtTenHang.Focus();
                 return;
             }
-            
-            sql = "SELECT MaHang FROM HangHoa WHERE MaHang=N'" + txtMaHang.Text.Trim() + "'";
-            if (Functions.CheckKey(sql))
+
+            decimal soLuong, giaNhap, giaBan;
+            if (!TryReadHangHoaNumbers(out soLuong, out giaNhap, out giaBan))
+                return;
+
+            if (Functions.CheckKey("SELECT 1 FROM HangHoa WHERE MaHang = @MaHang", new[] { new SqlParameter("@MaHang", maHang) }))
             {
-                MessageBox.Show("Mã hàng này đã tồn tại, bạn phải chọn mã hàng khác", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Mã hàng này đã tồn tại, bạn phải chọn mã hàng khác.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtMaHang.Focus();
                 return;
             }
-            sql = "INSERT INTO HangHoa(MaHang,TenHang,SoLuong,GiaNhap,GiaBan) VALUES(N'"
-                + txtMaHang.Text.Trim() + "',N'" + txtTenHang.Text.Trim() +
-                "',N'" + txtSoLuong.Text.Trim() + "',N'" + txtGiaNhap.Text +
-                "',N'" + txtGiaBan.Text +"')";
 
-            Functions.RunSQL(sql);
+            Functions.RunSQL(
+                @"INSERT INTO HangHoa(MaHang, TenHang, SoLuong, GiaNhap, GiaBan)
+          VALUES (@MaHang, @TenHang, @SoLuong, @GiaNhap, @GiaBan)",
+                new[]
+                {
+            new SqlParameter("@MaHang", maHang),
+            new SqlParameter("@TenHang", tenHang),
+            new SqlParameter("@SoLuong", soLuong),
+            new SqlParameter("@GiaNhap", giaNhap),
+            new SqlParameter("@GiaBan", giaBan)
+                });
+
             LoadDataGridView();
-            //ResetValues();
+            ResetValues();
             btnXoa.Enabled = true;
             btnThem.Enabled = true;
             btnSua.Enabled = true;
@@ -139,68 +175,75 @@ namespace QuanLyCuaHang
 
         private void btnSua_Click(object sender, EventArgs e)
         {
-            string sql;
             if (tblH.Rows.Count == 0)
             {
-                MessageBox.Show("Không còn dữ liệu", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Không còn dữ liệu.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (txtMaHang.Text == "")
+            string maHang = txtMaHang.Text.Trim();
+            if (maHang.Length == 0)
             {
-                MessageBox.Show("Bạn chưa chọn bản ghi nào", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn chưa chọn bản ghi nào.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtMaHang.Focus();
                 return;
             }
-            if (txtTenHang.Text.Trim().Length == 0)
+            string tenHang = txtTenHang.Text.Trim();
+            if (tenHang.Length == 0)
             {
-                MessageBox.Show("Bạn phải nhập tên hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn phải nhập tên hàng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtTenHang.Focus();
                 return;
             }
-            if (txtSoLuong.Text== "")
-            {
-                MessageBox.Show("Bạn phải nhập tên hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                txtSoLuong.Focus();
+
+            decimal soLuong, giaNhap, giaBan;
+            if (!TryReadHangHoaNumbers(out soLuong, out giaNhap, out giaBan))
                 return;
-            }
-            if (txtGiaNhap.Text == "")
-            {
-                MessageBox.Show("Bạn phải nhập tên hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                txtGiaNhap.Focus();
-                return;
-            }
-            if (txtGiaBan.Text == "")
-            {
-                MessageBox.Show("Bạn phải nhập tên hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                txtGiaBan.Focus();
-                return;
-            }
-            sql = "UPDATE HangHoa SET TenHang=N'" + txtTenHang.Text.Trim().ToString() +
-                "',SoLuong='" + txtSoLuong.Text + "',GiaNhap='" + txtGiaNhap.Text + "',GiaBan='" + txtGiaBan.Text + "' WHERE MaHang=N'" + txtMaHang.Text + "'";
-            Functions.RunSQL(sql);
+
+            Functions.RunSQL(
+                @"UPDATE HangHoa
+          SET TenHang = @TenHang, SoLuong = @SoLuong, GiaNhap = @GiaNhap, GiaBan = @GiaBan
+          WHERE MaHang = @MaHang",
+                new[]
+                {
+            new SqlParameter("@TenHang", tenHang),
+            new SqlParameter("@SoLuong", soLuong),
+            new SqlParameter("@GiaNhap", giaNhap),
+            new SqlParameter("@GiaBan", giaBan),
+            new SqlParameter("@MaHang", maHang)
+                });
+
             LoadDataGridView();
             ResetValues();
         }
 
         private void btnXoa_Click(object sender, EventArgs e)
         {
-            string sql;
             if (tblH.Rows.Count == 0)
             {
                 MessageBox.Show("Không còn dữ liệu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (txtMaHang.Text == "")
+            string maHang = txtMaHang.Text.Trim();
+            if (maHang.Length == 0)
             {
-                MessageBox.Show("Bạn chưa chọn bản ghi nào", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Bạn chưa chọn bản ghi nào.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (MessageBox.Show("Bạn có muốn xoá bản ghi này không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("Bạn có muốn xoá bản ghi này không?", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
             {
-                sql = "DELETE HangHoa WHERE MaHang=N'" + txtMaHang.Text + "'";
-                Functions.RunSQL(sql);
+                Functions.RunSQL("DELETE FROM HangHoa WHERE MaHang = @MaHang", new[] { new SqlParameter("@MaHang", maHang) });
                 LoadDataGridView();
                 ResetValues();
+            }
+            catch (SqlException ex)
+            {
+                if (Functions.IsForeignKeyViolation(ex))
+                    MessageBox.Show("Không thể xóa hàng hóa đã phát sinh trong hóa đơn.", "Không thể xóa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                    MessageBox.Show("Lỗi cơ sở dữ liệu: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.3.32901.215
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuanLyCuaHang", "QuanLyCuaHang\QuanLyCuaHang.csproj", "{35609CCF-AB86-44B6-9E8C-8BACA3018EE4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuanLyCuaHang.Tests", "QuanLyCuaHang.Tests\QuanLyCuaHang.Tests.csproj", "{3616587E-4AC8-4677-B9E4-FE86DD90B026}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{35609CCF-AB86-44B6-9E8C-8BACA3018EE4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{35609CCF-AB86-44B6-9E8C-8BACA3018EE4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{35609CCF-AB86-44B6-9E8C-8BACA3018EE4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3616587E-4AC8-4677-B9E4-FE86DD90B026}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3616587E-4AC8-4677-B9E4-FE86DD90B026}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3616587E-4AC8-4677-B9E4-FE86DD90B026}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3616587E-4AC8-4677-B9E4-FE86DD90B026}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
