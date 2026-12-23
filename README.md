@@ -70,7 +70,7 @@ Mở file `QuanLyCuaHang.sln` bằng Visual Studio và nhấn **`F5`** để ch�
 * **Tài khoản demo mặc định:** `admin` / `123456`
 
 ## Kiểm thử (Testing)
-* **Unit Tests (`QuanLyCuaHang.Tests` — MSTest):** **16 test case** (hoặc **18** nếu đã thêm 2 ca biên mở rộng) bao phủ logic tính thành tiền, chiết khấu, kiểm soát tồn kho (`InvoiceCalculatorTests.cs`) và validate dữ liệu đầu vào/biên (`InputValidatorTests.cs`).
+* **Unit Tests (`QuanLyCuaHang.Tests` — MSTest):** **18 test case** bao phủ logic tính thành tiền, chiết khấu, kiểm soát tồn kho (`InvoiceCalculatorTests.cs`) và validate dữ liệu đầu vào/biên (`InputValidatorTests.cs`).
   * *Cách chạy:* Trong Visual Studio, mở **Test → Test Explorer** (`Ctrl + E, T`) → **Run All Tests**.
 * **Manual & Functional Test Cases ([`TEST_CASES.md`](TEST_CASES.md)):** **18 kịch bản** kiểm thử chức năng, bảo mật (SQL Injection), khóa ngoại, transaction, rò rỉ tiến trình `EXCEL.EXE` và vòng đời form (đã kiểm thử và đạt `Pass`).
 
